@@ -5,6 +5,7 @@ const DEFAULT_SETTINGS = {
   trustText: '', aboutText: '', deliveryText: '', paymentText: '',
   orderGuideText: '', orderGuideImage: '',
   deliveryEstimateText: '',
+  reportsResetAt: '',
 };
 
 export async function onRequestGet(context) {
