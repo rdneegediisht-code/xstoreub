@@ -45,22 +45,20 @@ export async function onRequestPost(context) {
   const TELEGRAM_BOT_TOKEN = context.env.TELEGRAM_BOT_TOKEN;
   const TELEGRAM_CHAT_ID = context.env.TELEGRAM_CHAT_ID;
   if (TELEGRAM_BOT_TOKEN && TELEGRAM_CHAT_ID) {
-    try {
-      const itemsText = items.map((i) => `• ${i.name} x${i.qty} — ${Number(i.price * i.qty).toLocaleString('en-US')}₮`).join('\n');
-      const message =
-        `🛍️ Шинэ захиалга #${order.id}\n\n${itemsText}\n\n` +
-        `Хүргэлт: ${Number(deliveryFee || 0).toLocaleString('en-US')}₮\n` +
-        `Нийт: ${Number(total).toLocaleString('en-US')}₮\n\n` +
-        `👤 ${customer.name}\n📞 ${customer.phone}\n📍 ${customer.address}` +
-        (customer.note ? `\n📝 ${customer.note}` : '');
-      await fetch(`https://api.telegram.org/bot${TELEGRAM_BOT_TOKEN}/sendMessage`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ chat_id: TELEGRAM_CHAT_ID, text: message }),
-      });
-    } catch (err) {
-      console.error('Telegram notification failed:', err.message);
-    }
+    // Telegram-ийн хариуг хүлээлгүй, дэвсгэрт илгээнэ (захиалгын хариу хурдан буцна).
+    const itemsText = items.map((i) => `• ${i.name} x${i.qty} — ${Number(i.price * i.qty).toLocaleString('en-US')}₮`).join('\n');
+    const message =
+      `🛍️ Шинэ захиалга #${order.id}\n\n${itemsText}\n\n` +
+      `Хүргэлт: ${Number(deliveryFee || 0).toLocaleString('en-US')}₮\n` +
+      `Нийт: ${Number(total).toLocaleString('en-US')}₮\n\n` +
+      `👤 ${customer.name}\n📞 ${customer.phone}\n📍 ${customer.address}` +
+      (customer.note ? `\n📝 ${customer.note}` : '');
+    const tg = fetch(`https://api.telegram.org/bot${TELEGRAM_BOT_TOKEN}/sendMessage`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ chat_id: TELEGRAM_CHAT_ID, text: message }),
+    }).catch((err) => console.error('Telegram notification failed:', err.message));
+    if (context.waitUntil) context.waitUntil(tg); else await tg;
   }
 
   return new Response(JSON.stringify({ orderId: order.id }), {
