@@ -53,6 +53,10 @@ export async function onRequestPost({ request, env }) {
     if (orderId) {
       const order = await getOrder(env.XSTORE_KV, orderId);
       if (order && order.status === 'pending') {
+        if (obj.amount !== undefined && Number(obj.amount) !== Number(order.total)) {
+          console.error('Wire amount mismatch', order.id, obj.amount, order.total);
+          return json({ received: true, ignored: 'amount mismatch' });
+        }
         order.status = 'confirmed';
         order.paid = true;
         order.paymentRef = obj.id || event.id || '';
