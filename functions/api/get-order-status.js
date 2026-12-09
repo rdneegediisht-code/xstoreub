@@ -26,7 +26,7 @@ export async function onRequestGet(context) {
         });
       }
       return new Response(JSON.stringify({
-        order: { id: order.id, status: order.status, total: order.total, createdAt: order.createdAt, note: order.note || '' },
+        order: { id: order.id, status: order.status, total: order.total, createdAt: order.createdAt, note: order.note || '', paid: !!order.paid },
       }), { headers: { 'Content-Type': 'application/json' } });
     }
 
