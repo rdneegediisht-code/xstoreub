@@ -8,6 +8,7 @@ const WIRE_API = 'https://api.wire.mn/v1';
 async function wirePost(path, body, apiKey, idempotencyKey) {
   const res = await fetch(`${WIRE_API}${path}`, {
     method: 'POST',
+    signal: AbortSignal.timeout(8000),
     headers: {
       Authorization: `Bearer ${apiKey}`,
       'Content-Type': 'application/json',
@@ -18,7 +19,9 @@ async function wirePost(path, body, apiKey, idempotencyKey) {
   const data = await res.json().catch(() => ({}));
   if (!res.ok) {
     console.error('Wire API error', path, res.status, JSON.stringify(data).slice(0, 300));
-    throw new Error(`Wire ${path} ${res.status}`);
+    const err = new Error(`Wire ${path} ${res.status}`);
+    err.detail = JSON.stringify(data).slice(0, 300);
+    throw err;
   }
   return data;
 }
@@ -41,6 +44,7 @@ export async function onRequestPost({ request, env }) {
     return json({ url: order.wireCheckoutUrl });
   }
 
+  const t0 = Date.now();
   const origin = new URL(request.url).origin;
   const attempt = Date.now(); // дахин оролдлогын үед шинэ idempotency key
 
@@ -58,6 +62,7 @@ export async function onRequestPost({ request, env }) {
       cancel_url: `${origin}/?cancelled=${encodeURIComponent(order.id)}`,
     }, env.WIRE_API_KEY, `order-${order.id}-checkout-${attempt}`);
 
+    console.log('Wire timing ms:', Date.now() - t0);
     order.wirePaymentIntent = pi.id;
     order.wireCheckoutUrl = session.url;
     order.wireCheckoutAt = Date.now();
@@ -65,6 +70,7 @@ export async function onRequestPost({ request, env }) {
 
     return json({ url: session.url });
   } catch (e) {
-    return json({ error: 'Төлбөр үүсгэхэд алдаа гарлаа. Дахин оролдоно уу.' }, 502);
+    console.error('create-payment failed:', e.message, e.detail || '');
+    return json({ error: 'Төлбөр үүсгэхэд алдаа гарлаа. Дахин оролдоно уу.', details: `${e.name}: ${e.message} ${e.detail || ''}`.trim() }, 502);
   }
 }
