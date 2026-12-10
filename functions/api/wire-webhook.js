@@ -1,4 +1,5 @@
 import { getOrder, putOrder } from '../_lib/orders.js';
+import { notifyPaid } from '../_lib/telegram.js';
 
 const json = (obj, status = 200) =>
   new Response(JSON.stringify(obj), { status, headers: { 'Content-Type': 'application/json' } });
@@ -52,7 +53,7 @@ export async function onRequestPost({ request, env }) {
     const orderId = obj.metadata && (obj.metadata.order_id || obj.metadata.orderId);
     if (orderId) {
       const order = await getOrder(env.XSTORE_KV, orderId);
-      if (order && order.status === 'pending') {
+      if (order && order.status === 'pending' && !order.paid) {
         if (obj.amount !== undefined && Number(obj.amount) !== Number(order.total)) {
           console.error('Wire amount mismatch', order.id, obj.amount, order.total);
           return json({ received: true, ignored: 'amount mismatch' });
@@ -62,15 +63,7 @@ export async function onRequestPost({ request, env }) {
         order.paymentRef = obj.id || event.id || '';
         await putOrder(env.XSTORE_KV, order);
 
-        if (env.TELEGRAM_BOT_TOKEN && env.TELEGRAM_CHAT_ID) {
-          try {
-            await fetch(`https://api.telegram.org/bot${env.TELEGRAM_BOT_TOKEN}/sendMessage`, {
-              method: 'POST',
-              headers: { 'Content-Type': 'application/json' },
-              body: JSON.stringify({ chat_id: env.TELEGRAM_CHAT_ID, text: `✅ Wire төлбөр төлөгдлөө: захиалга #${order.id}` }),
-            });
-          } catch (e) { console.error('Telegram failed:', e.message); }
-        }
+        await notifyPaid(env, order);
       }
     }
   }
