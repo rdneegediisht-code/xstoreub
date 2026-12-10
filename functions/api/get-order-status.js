@@ -1,4 +1,5 @@
 import { getOrder, listAllOrders } from '../_lib/orders.js';
+import { reconcileOrder } from '../_lib/wire.js';
 
 function normalizePhone(phone) {
   return (phone || '').replace(/\D/g, '').slice(-8);
@@ -19,7 +20,8 @@ export async function onRequestGet(context) {
     if (id) {
       // ID мэдэгдэж байгаа тохиолдолд бүх захиалгыг жагсаах шаардлагагүй,
       // яг тэр key-г л шууд уншина — хурдан бөгөөд бусад захиалгад хамаагүй.
-      const order = await getOrder(context.env.XSTORE_KV, id);
+      let order = await getOrder(context.env.XSTORE_KV, id);
+      if (order) order = await reconcileOrder(context.env, order);
       if (!order) {
         return new Response(JSON.stringify({ error: 'Захиалга олдсонгүй.' }), {
           status: 404, headers: { 'Content-Type': 'application/json' },
