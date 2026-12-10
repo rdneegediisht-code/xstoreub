@@ -1,4 +1,5 @@
 import { putOrder } from './orders.js';
+import { notifyPaid } from './telegram.js';
 
 // Wire-аас payment_intent-ийн төлвийг асууж, амжилттай бол захиалгыг автоматаар
 // "төлсөн" (paid) болгоно. Webhook ирэхгүй/хоцорсон үед нөөц болж ажиллана.
@@ -26,15 +27,7 @@ export async function reconcileOrder(env, order) {
     order.paymentRef = pi.id;
     await putOrder(env.XSTORE_KV, order);
 
-    if (env.TELEGRAM_BOT_TOKEN && env.TELEGRAM_CHAT_ID) {
-      try {
-        await fetch(`https://api.telegram.org/bot${env.TELEGRAM_BOT_TOKEN}/sendMessage`, {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ chat_id: env.TELEGRAM_CHAT_ID, text: `✅ Wire төлбөр төлөгдлөө: захиалга #${order.id}` }),
-        });
-      } catch (e) { console.error('Telegram failed:', e.message); }
-    }
+    await notifyPaid(env, order);
   } catch (e) {
     console.error('reconcile failed', order.id, e.message);
   }
