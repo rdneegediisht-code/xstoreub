@@ -1,4 +1,4 @@
-import { putOrder } from './orders.js';
+import { putOrder, deleteOrder } from './orders.js';
 import { notifyPaid } from './telegram.js';
 
 // Wire-аас payment_intent-ийн төлвийг асууж, амжилттай бол захиалгыг автоматаар
@@ -32,4 +32,26 @@ export async function reconcileOrder(env, order) {
     console.error('reconcile failed', order.id, e.message);
   }
   return order;
+}
+
+// Wire-ээр төлөх гэж оролдсон ч 24 цагийн дотор төлөгдөөгүй захиалгыг автоматаар устгана.
+// Устгахаас өмнө Wire-ээс төлбөрийг дахин шалгаж, төлөгдсөн бол устгахгүй.
+// Дансаар шилжүүлэх захиалгыг админ гараар баталгаажуулдаг тул хөндөхгүй.
+export const UNPAID_TTL_MS = 24 * 60 * 60 * 1000;
+
+export async function cleanupExpiredOrders(env, orders) {
+  const now = Date.now();
+  const expired = orders.filter((o) =>
+    (o.paymentMethod === 'wire' || o.wirePaymentIntent) &&
+    !o.paid && o.status === 'pending' &&
+    now - new Date(o.createdAt).getTime() > UNPAID_TTL_MS
+  );
+  const removedIds = [];
+  await Promise.all(expired.map(async (o) => {
+    const fresh = await reconcileOrder(env, o);
+    if (fresh.paid) return; // төлөгдсөн байсан: устгахгүй
+    await deleteOrder(env.XSTORE_KV, o.id);
+    removedIds.push(o.id);
+  }));
+  return removedIds;
 }
