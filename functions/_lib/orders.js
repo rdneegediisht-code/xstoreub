@@ -10,6 +10,10 @@ export async function putOrder(kv, order) {
   await kv.put(`order:${order.id}`, JSON.stringify(order));
 }
 
+export async function deleteOrder(kv, id) {
+  await kv.delete(`order:${id}`);
+}
+
 // Захиалга бүрийг тусдаа key-д ('order:<id>') хадгалдаг тул хоёр захиалга
 // зэрэг орж ирэх, эсвэл admin статус солиж байхад шинэ захиалга орж ирэх үед
 // нэг нь нөгөөгөө дарж, өгөгдөл алдагдах эрсдэлгүй.
