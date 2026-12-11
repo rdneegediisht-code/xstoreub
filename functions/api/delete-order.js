@@ -1,3 +1,5 @@
+import { deleteOrder } from '../_lib/orders.js';
+
 export async function onRequestPost(context) {
   const suppliedPassword = context.request.headers.get('x-admin-password') || '';
   const adminPassword = context.env.ADMIN_PASSWORD;
@@ -21,9 +23,13 @@ export async function onRequestPost(context) {
   }
 
   try {
-    const orders = (await context.env.XSTORE_KV.get('orders', 'json')) || [];
-    const next = orders.filter((o) => o.id !== id);
-    await context.env.XSTORE_KV.put('orders', JSON.stringify(next));
+    // Захиалга бүр 'order:<id>' түлхүүрт тусдаа хадгалагддаг.
+    await deleteOrder(context.env.XSTORE_KV, id);
+    // Хуучин хувилбарын 'orders' массивт үлдсэн байж болзошгүй хуулбарыг мөн цэвэрлэнэ.
+    const legacy = await context.env.XSTORE_KV.get('orders', 'json');
+    if (Array.isArray(legacy) && legacy.some((o) => o.id === id)) {
+      await context.env.XSTORE_KV.put('orders', JSON.stringify(legacy.filter((o) => o.id !== id)));
+    }
     return new Response(JSON.stringify({ ok: true }), {
       headers: { 'Content-Type': 'application/json' },
     });
