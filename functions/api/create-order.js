@@ -1,5 +1,6 @@
-import { makeOrderId, getOrder, putOrder } from '../_lib/orders.js';
+import { makeOrderId, getOrder, putOrder, listAllOrders } from '../_lib/orders.js';
 import { orderMessage, sendTelegram } from '../_lib/telegram.js';
+import { cleanupExpiredOrders } from '../_lib/wire.js';
 
 function isValidClientId(id) {
   return typeof id === 'string' && /^[A-Z0-9]{4,10}$/.test(id);
@@ -50,6 +51,15 @@ export async function onRequestPost(context) {
   if (!isWire) {
     const tg = sendTelegram(context.env, orderMessage(order, '🛍️ Шинэ захиалга (дансаар шилжүүлэх)'));
     if (context.waitUntil) context.waitUntil(tg); else await tg;
+  }
+
+  // Шинэ захиалга орох бүрт хуучирсан төлөгдөөгүй Wire захиалгыг дэвсгэрт цэвэрлэнэ.
+  if (context.waitUntil) {
+    context.waitUntil(
+      listAllOrders(context.env.XSTORE_KV)
+        .then((all) => cleanupExpiredOrders(context.env, all))
+        .catch((e) => console.error('cleanup failed:', e.message))
+    );
   }
 
   return new Response(JSON.stringify({ orderId: order.id }), {
