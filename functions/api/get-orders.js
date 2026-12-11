@@ -1,5 +1,5 @@
 import { listAllOrders } from '../_lib/orders.js';
-import { reconcileOrder } from '../_lib/wire.js';
+import { reconcileOrder, cleanupExpiredOrders } from '../_lib/wire.js';
 
 export async function onRequestGet(context) {
   const suppliedPassword = context.request.headers.get('x-admin-password') || '';
@@ -17,7 +17,9 @@ export async function onRequestGet(context) {
   }
 
   try {
-    const orders = await listAllOrders(context.env.XSTORE_KV);
+    let orders = await listAllOrders(context.env.XSTORE_KV);
+    const removed = new Set(await cleanupExpiredOrders(context.env, orders));
+    if (removed.size) orders = orders.filter((o) => !removed.has(o.id));
     // Wire-ээр төлөх гэж оролдсон, төлөгдөөгүй захиалгуудын төлбөрийг автоматаар шалгана (сүүлийн 20)
     const toCheck = orders
       .filter((o) => o.wirePaymentIntent && !o.paid && o.status !== 'cancelled')
