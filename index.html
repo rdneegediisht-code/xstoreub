@@ -621,33 +621,64 @@
           <textarea id="custAddress" required rows="2" placeholder="Дүүрэг, хороо, байр, орц, давхар..." class="w-full px-3.5 py-2.5 text-sm border border-neutral-300 rounded-xl focus:outline-none focus:border-neutral-900"></textarea>
         </div>
 
-        <div id="bankBox" class="bg-emerald-50/70 border border-emerald-200 rounded-2xl p-3.5 text-xs space-y-1.5 text-neutral-700">
-          <div class="flex justify-between"><span>Банк</span><span id="bankNameEl" class="font-bold text-neutral-900">—</span></div>
-          <div class="flex justify-between"><span>Дансны дугаар</span><span id="bankAccEl" class="font-bold text-neutral-900">—</span></div>
-          <div class="flex justify-between"><span>IBAN</span><span id="bankIbanEl" class="font-bold text-neutral-900">—</span></div>
-          <div class="flex justify-between"><span>Хүлээн авагч</span><span id="bankHolderEl" class="font-bold text-neutral-900">—</span></div>
-          <div class="flex justify-between pt-1.5 border-t border-emerald-200"><span>Гүйлгээний утга</span><span id="orderRefCode" class="font-extrabold text-emerald-700">—</span></div>
-          <p class="text-[11px] text-emerald-900/80 pt-1">⚠️ Дээрх кодыг гүйлгээний утга дээрээ заавал бичээрэй.</p>
-        </div>
-
-        <div class="flex justify-between items-center pt-1">
-          <span class="text-xs text-neutral-600">Нийт төлөх дүн</span>
-          <span id="checkoutTotalText" class="text-base font-extrabold text-neutral-900">0₮</span>
-        </div>
-
-        <p id="coError" class="hidden text-xs font-semibold text-rose-600"></p>
-
         <div>
           <label class="block text-xs font-semibold text-neutral-700 mb-1">Нэмэлт тэмдэглэл (заавал биш)</label>
           <input id="custNote" type="text" placeholder="Жишээ: Оройн цагаар хүргэнэ үү" class="w-full px-3.5 py-2.5 text-sm border border-neutral-300 rounded-xl focus:outline-none focus:border-neutral-900" />
         </div>
 
-        <div class="space-y-2 pt-1">
+        <div class="flex justify-between items-center pt-1 pb-0.5">
+          <span class="text-xs font-medium text-neutral-600">Нийт төлөх дүн</span>
+          <span id="checkoutTotalText" class="text-lg font-extrabold text-neutral-900">0₮</span>
+        </div>
+
+        <!-- Hidden until user taps "Дансаар шилжүүлэх" -->
+        <div id="bankBox" class="hidden bg-emerald-50/80 border border-emerald-200 rounded-2xl p-3.5 text-xs space-y-2 text-neutral-700">
+          <div class="flex items-center justify-between">
+            <span class="font-bold text-emerald-900">Дансаар шилжүүлэх мэдээлэл</span>
+            <button id="bankBackBtn" type="button" class="text-[11px] font-semibold text-neutral-500 hover:text-neutral-900">← Буцах</button>
+          </div>
+          <div class="flex justify-between items-center gap-2"><span>Банк</span><span id="bankNameEl" class="font-bold text-neutral-900">—</span></div>
+          <div class="flex justify-between items-center gap-2">
+            <span>Дансны дугаар</span>
+            <div class="flex items-center gap-1.5">
+              <span id="bankAccEl" class="font-bold text-neutral-900">—</span>
+              <button type="button" data-copy-el="bankAccEl" class="copy-btn px-2 py-0.5 rounded-md bg-white border border-emerald-200 text-[10px] font-bold text-emerald-700 active:scale-95">Хуулах</button>
+            </div>
+          </div>
+          <div class="flex justify-between items-center gap-2">
+            <span>IBAN</span>
+            <div class="flex items-center gap-1.5">
+              <span id="bankIbanEl" class="font-bold text-neutral-900 text-[11px]">—</span>
+              <button type="button" data-copy-el="bankIbanEl" class="copy-btn px-2 py-0.5 rounded-md bg-white border border-emerald-200 text-[10px] font-bold text-emerald-700 active:scale-95">Хуулах</button>
+            </div>
+          </div>
+          <div class="flex justify-between items-center gap-2"><span>Хүлээн авагч</span><span id="bankHolderEl" class="font-bold text-neutral-900">—</span></div>
+          <div class="flex justify-between items-center gap-2 pt-2 border-t border-emerald-200">
+            <span>Гүйлгээний утга</span>
+            <div class="flex items-center gap-1.5">
+              <span id="orderRefCode" class="font-extrabold text-emerald-700 text-sm">—</span>
+              <button type="button" data-copy-el="orderRefCode" class="copy-btn px-2 py-0.5 rounded-md bg-emerald-600 text-white text-[10px] font-bold active:scale-95">Хуулах</button>
+            </div>
+          </div>
+          <p class="text-[11px] text-emerald-900/80 pt-1 leading-snug">⚠️ Дээрх кодыг гүйлгээний утга дээрээ бичиж шилжүүлснийхээ дараа доорх <strong>«Шилжүүлсэн»</strong> товчийг дарна уу.</p>
+        </div>
+
+        <p id="coError" class="hidden text-xs font-semibold text-rose-600"></p>
+
+        <!-- Step 1 Buttons -->
+        <div id="payStep1Btns" class="space-y-2 pt-1">
           <button id="coWireBtn" type="button" class="tap-scale w-full bg-emerald-600 text-white py-3 rounded-xl text-sm font-bold hover:bg-emerald-700 flex items-center justify-center gap-2">
             <span>💳 QPay / банкны аппаар төлөх</span>
           </button>
-          <button id="coSubmitBtn" type="button" class="tap-scale w-full bg-white text-neutral-900 border-2 border-neutral-200 py-2.5 rounded-xl text-sm font-bold hover:border-neutral-900">
+          <button id="coShowBankBtn" type="button" class="tap-scale w-full bg-white text-neutral-900 border-2 border-neutral-200 py-2.5 rounded-xl text-sm font-bold hover:border-neutral-900">
             Дансаар шилжүүлэх
+          </button>
+        </div>
+
+        <!-- Step 2 Confirm Button (shown after tapping "Дансаар шилжүүлэх") -->
+        <div id="payStep2Btns" class="hidden space-y-2 pt-1">
+          <button id="coSubmitBtn" type="button" class="tap-scale w-full bg-emerald-600 text-white py-3 rounded-xl text-sm font-bold hover:bg-emerald-700 flex items-center justify-center gap-2">
+            <span>✓ Шилжүүлсэн — Захиалга баталгаажуулах</span>
           </button>
         </div>
       </form>
@@ -1536,6 +1567,9 @@
       document.getElementById('bankHolderEl').textContent = storeSettings.accountHolder || '—';
       document.getElementById('orderRefCode').textContent = pendingOrderId;
       document.getElementById('coError').classList.add('hidden');
+      document.getElementById('bankBox').classList.add('hidden');
+      document.getElementById('payStep1Btns').classList.remove('hidden');
+      document.getElementById('payStep2Btns').classList.add('hidden');
       const m = document.getElementById('checkoutModal');
       m.classList.remove('hidden'); m.classList.add('flex');
     });
@@ -1620,6 +1654,49 @@
 
     document.getElementById('checkoutForm').addEventListener('submit', (e) => { e.preventDefault(); submitOrder('wire'); });
     document.getElementById('coWireBtn').addEventListener('click', () => submitOrder('wire'));
+    document.getElementById('coShowBankBtn').addEventListener('click', () => {
+      const errEl = document.getElementById('coError');
+      const name = document.getElementById('custName').value.trim();
+      const phone = document.getElementById('custPhone').value.trim();
+      const address = document.getElementById('custAddress').value.trim();
+      if (!name || !phone || !address) {
+        errEl.textContent = 'Нэр, утасны дугаар болон хүргэлтийн хаягаа эхлээд бөглөнө үү.';
+        errEl.classList.remove('hidden');
+        return;
+      }
+      errEl.classList.add('hidden');
+      document.getElementById('bankBox').classList.remove('hidden');
+      document.getElementById('payStep1Btns').classList.add('hidden');
+      document.getElementById('payStep2Btns').classList.remove('hidden');
+      document.getElementById('bankBox').scrollIntoView({ behavior: 'smooth', block: 'center' });
+    });
+    document.getElementById('bankBackBtn').addEventListener('click', () => {
+      document.getElementById('bankBox').classList.add('hidden');
+      document.getElementById('payStep1Btns').classList.remove('hidden');
+      document.getElementById('payStep2Btns').classList.add('hidden');
+      document.getElementById('coError').classList.add('hidden');
+    });
+    document.querySelectorAll('.copy-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const txt = (document.getElementById(btn.dataset.copyEl)?.textContent || '').trim();
+        if (!txt || txt === '—') return;
+        const done = () => {
+          const orig = btn.textContent;
+          btn.textContent = 'Хууллаа ✓';
+          showToast('Хуулагдлаа: ' + txt);
+          setTimeout(() => { btn.textContent = orig; }, 1600);
+        };
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(txt).then(done).catch(() => {
+            const ta = document.createElement('textarea'); ta.value = txt; document.body.appendChild(ta); ta.select();
+            try { document.execCommand('copy'); } catch (e) {} ta.remove(); done();
+          });
+        } else {
+          const ta = document.createElement('textarea'); ta.value = txt; document.body.appendChild(ta); ta.select();
+          try { document.execCommand('copy'); } catch (e) {} ta.remove(); done();
+        }
+      });
+    });
     document.getElementById('coSubmitBtn').addEventListener('click', () => submitOrder('bank'));
 
     // Return from Wire / QPay payment redirect (?paid=ID or ?cancelled=ID)
