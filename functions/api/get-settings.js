@@ -1,3 +1,4 @@
+```javascript
 const DEFAULT_SETTINGS = {
   facebook: '', instagram: '', tiktok: '', phone: '',
   bankName: '', accountNumber: '', accountHolder: '', iban: '', deliveryFee: 0,
@@ -6,6 +7,7 @@ const DEFAULT_SETTINGS = {
   orderGuideText: '', orderGuideImage: '',
   deliveryEstimateText: '',
   reportsResetAt: '',
+  announceText: '', heroPill: '', heroTitle: '', heroDesc: '', heroBtn1: '', heroBtn2: '',
 };
 
 export async function onRequestGet(context) {
@@ -26,3 +28,4 @@ export async function onRequestGet(context) {
     });
   }
 }
+```
