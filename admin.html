@@ -144,6 +144,44 @@
   .entry-thumb img{ width:100%; height:100%; object-fit:contain; }
   .entry-top{ display:flex; gap:10px; align-items:center; margin-bottom:8px; }
   .entry-remove{ background:none; border:none; color:var(--muted); cursor:pointer; font-size:13px; }
+
+  /* === ADMIN UX & QUALITY POLISH === */
+  *{ -webkit-tap-highlight-color: transparent; }
+  .tab-btn{ transition:transform .12s ease, background .15s ease, color .15s ease, border-color .15s ease; }
+  .tab-btn:active, .btn:active{ transform:scale(0.97); }
+  .settings-sec{
+    border:1px solid var(--line); border-radius:12px; padding:14px 14px 6px;
+    margin-bottom:14px; background:rgba(255,255,255,0.02);
+  }
+  .settings-sec-title{
+    font-size:13px; font-weight:700; color:var(--text); margin-bottom:12px;
+    display:flex; align-items:center; gap:6px; letter-spacing:0.1px;
+  }
+  .hero-live-preview{
+    background:linear-gradient(135deg,#111217 0%,#1B1D28 100%);
+    border:1px solid rgba(255,255,255,0.12); border-radius:12px;
+    padding:16px; margin-bottom:14px; color:#fff;
+  }
+  .hlp-pill{
+    display:inline-flex; align-items:center; gap:6px; font-size:10px; font-weight:700;
+    background:rgba(255,255,255,0.1); border:1px solid rgba(255,255,255,0.18);
+    padding:3px 9px; border-radius:999px; margin-bottom:8px;
+  }
+  .hlp-dot{ width:6px; height:6px; border-radius:999px; background:#34D399; }
+  .hlp-title{ font-size:16px; font-weight:700; line-height:1.2; margin-bottom:4px; }
+  .hlp-desc{ font-size:11.5px; color:rgba(255,255,255,0.72); line-height:1.45; margin-bottom:10px; }
+  .hlp-btns{ display:flex; gap:6px; flex-wrap:wrap; }
+  .hlp-b1{ background:var(--accent); color:#0B0B0E; font-size:10.5px; font-weight:700; padding:5px 11px; border-radius:999px; }
+  .hlp-b2{ background:rgba(255,255,255,0.12); color:#fff; font-size:10.5px; font-weight:600; padding:5px 11px; border-radius:999px; }
+  #settingsOverlay .form-modal{ padding-bottom:0; }
+  #settingsOverlay .form-actions{
+    position:sticky; bottom:0; background:var(--surface, #15151A);
+    padding:14px 0 18px; margin-top:8px; border-top:1px solid var(--line);
+    z-index:5;
+  }
+  .settings-hint{ font-size:11px; color:var(--muted); margin-top:-6px; margin-bottom:10px; line-height:1.4; }
+  .hero-quick-grid{ display:grid; grid-template-columns:1fr 1fr; gap:10px; }
+  @media (max-width:480px){ .hero-quick-grid{ grid-template-columns:1fr; } }
 </style>
 </head>
 <body>
@@ -312,59 +350,108 @@
 <!-- SETTINGS MODAL -->
 <div class="modal-overlay" id="settingsOverlay">
   <div class="form-modal">
-    <h2>Дэлгүүрийн тохиргоо</h2>
-    <div class="field"><label>Банкны нэр</label><input type="text" id="sBankName" placeholder="Жишээ: Хаан банк"></div>
-    <div class="field"><label>Дансны дугаар</label><input type="text" id="sAccountNumber" placeholder="5000123456"></div>
-    <div class="field"><label>IBAN дугаар</label><input type="text" id="sIban" placeholder="MN00 0000 0000 0000 0000"></div>
-    <div class="field"><label>Хүлээн авагчийн нэр</label><input type="text" id="sAccountHolder" placeholder="Овог нэр"></div>
-    <div class="field"><label>Хүргэлтийн төлбөр (₮) — 0 бол үнэгүй</label><input type="number" id="sDeliveryFee" placeholder="0"></div>
-    <div class="field">
-      <label>Үнэгүй хүргэлтийн нөхцөл</label>
-      <select id="sFreeDeliveryMode" onchange="toggleFreeDeliveryFields()">
-        <option value="none">Байхгүй</option>
-        <option value="amount">Тодорхой мөнгөн дүнгээс дээш үнэгүй</option>
-        <option value="count">Тодорхой ширхэгээс дээш үнэгүй</option>
-      </select>
-    </div>
-    <div class="field" id="freeDeliveryAmountField" style="display:none;">
-      <label>Энэ дүнгээс дээш үнэгүй (₮)</label>
-      <input type="number" id="sFreeDeliveryAmount" placeholder="Жишээ: 100000">
-    </div>
-    <div class="field" id="freeDeliveryCountField" style="display:none;">
-      <label>Энэ ширхэгээс дээш үнэгүй</label>
-      <input type="number" id="sFreeDeliveryCount" placeholder="Жишээ: 3">
-    </div>
-    <div class="field"><label>Баталгаажсан тэмдгийн доорх бичвэр</label><input type="text" id="sTrustText" placeholder="Жишээ: Улсын бүртгэлээр баталгаажсан"></div>
-    <div class="field"><label>Бидний тухай</label><textarea id="sAboutText" rows="4" placeholder="Дэлгүүрийн тухай товч танилцуулга"></textarea></div>
-    <div class="field"><label>Хүргэлтийн нөхцөл</label><textarea id="sDeliveryText" rows="4" placeholder="Хүргэлтийн нөхцөлийн дэлгэрэнгүй"></textarea></div>
-    <div class="field"><label>Төлбөрийн нөхцөл</label><textarea id="sPaymentText" rows="4" placeholder="Төлбөрийн нөхцөлийн дэлгэрэнгүй"></textarea></div>
-    <div class="field"><label>Захиалга хийх заавар (зураг)</label>
-      <div class="image-preview" id="orderGuideImagePreview">Зураг сонгоно уу</div>
-      <input type="file" id="orderGuideImageFile" accept="image/*" onchange="handleOrderGuideImage(event)">
-    </div>
-    <div class="field"><label>Захиалга хийх заавар (бичвэр)</label><textarea id="sOrderGuideText" rows="5" placeholder="Захиалга хэрхэн хийх талаар алхам алхмаар бичнэ үү"></textarea></div>
-    <div class="field"><label>Хүргэлтийн хугацаа (жишээ: 7-15 хоног)</label><input type="text" id="sDeliveryEstimate" placeholder="7-15 хоногийн дотор хүргэнэ"></div>
-    <div class="field"><label>Утасны дугаар</label><input type="text" id="sPhone" placeholder="99001122"></div>
+    <h2 style="margin-bottom:4px;">Дэлгүүрийн тохиргоо</h2>
+    <div class="settings-hint" style="margin-top:0; margin-bottom:14px;">Доорх хэсгүүдийг өөрчлөөд доош гүйлгэлгүй <strong>Хадгалах</strong> товч дарахад шууд веб дээр чинь шинэчлэгдэнэ.</div>
 
-    <div class="field">
-      <label>Сошиал хаягууд (дэлгүүр бүрээр)</label>
-      <div id="socialRows"></div>
-      <button type="button" class="btn secondary" style="margin-top:4px;" onclick="addSocialRow()">+ Дэлгүүр нэмэх</button>
+    <!-- HERO SECTION EDITOR -->
+    <div class="settings-sec">
+      <div class="settings-sec-title">✨ Hero &amp; Нүүр хуудасны уриа</div>
+      <div class="hero-live-preview">
+        <div class="hlp-pill"><span class="hlp-dot"></span> <span id="hlpPill">XSTORE · Онлайн худалдаа</span></div>
+        <div class="hlp-title" id="hlpTitle">Чанар, хялбар сонголт — нэг дор.</div>
+        <div class="hlp-desc" id="hlpDesc">Өдөр тутмын хэрэгцээний шилдэг барааг ил тод үнээр, хурдан бөгөөд амархан захиалаарай.</div>
+        <div class="hlp-btns">
+          <span class="hlp-b1" id="hlpBtn1">Хямдралтай бараа үзэх</span>
+          <span class="hlp-b2" id="hlpBtn2">Бүх бараа</span>
+        </div>
+      </div>
+      <div class="field"><label>Дээд зарлалын мөр (хамгийн дээд талд)</label><input type="text" id="sAnnounceText" placeholder="Жишээ: XSTORE · QPay &amp; Дансаар хялбар төлбөр"></div>
+      <div class="field"><label>Жижиг шошго (pill)</label><input type="text" id="sHeroPill" oninput="updateHeroPreview()" placeholder="XSTORE · Онлайн худалдаа"></div>
+      <div class="field"><label>Том гарчиг (уриа үг)</label><input type="text" id="sHeroTitle" oninput="updateHeroPreview()" placeholder="Чанар, хялбар сонголт — нэг дор."></div>
+      <div class="field"><label>Тайлбар текст</label><textarea id="sHeroDesc" rows="2" oninput="updateHeroPreview()" placeholder="Өдөр тутмын хэрэгцээний шилдэг барааг..."></textarea></div>
+      <div class="hero-quick-grid">
+        <div class="field"><label>1-р товчны текст</label><input type="text" id="sHeroBtn1" oninput="updateHeroPreview()" placeholder="Хямдралтай бараа үзэх"></div>
+        <div class="field"><label>2-р товчны текст</label><input type="text" id="sHeroBtn2" oninput="updateHeroPreview()" placeholder="Бүх бараа"></div>
+      </div>
     </div>
-    <div class="field" style="border-top:1px solid var(--line, #eee); padding-top:14px; margin-top:6px;">
-      <label style="font-weight:700;">🎨 Дэлгүүрийн загвар (интерьер)</label>
+
+    <!-- BANK & PAYMENT -->
+    <div class="settings-sec">
+      <div class="settings-sec-title">🏦 Данс &amp; Төлбөр</div>
+      <div class="field"><label>Банкны нэр</label><input type="text" id="sBankName" placeholder="Жишээ: Хаан банк"></div>
+      <div class="field"><label>Дансны дугаар</label><input type="text" id="sAccountNumber" placeholder="5000123456"></div>
+      <div class="field"><label>IBAN дугаар</label><input type="text" id="sIban" placeholder="MN00 0000 0000 0000 0000"></div>
+      <div class="field"><label>Хүлээн авагчийн нэр</label><input type="text" id="sAccountHolder" placeholder="Овог нэр"></div>
+      <div class="field"><label>Төлбөрийн нөхцөл</label><textarea id="sPaymentText" rows="3" placeholder="Төлбөрийн нөхцөлийн дэлгэрэнгүй"></textarea></div>
     </div>
-    <div class="field"><label>Үндсэн өнгө (товч, онцлох зүйлс)</label><input type="color" id="tAccent" style="width:100%;height:42px;padding:2px;"></div>
-    <div class="field"><label>Дэвсгэр өнгө</label><input type="color" id="tBg" style="width:100%;height:42px;padding:2px;"></div>
-    <div class="field"><label>Үндсэн фонт</label><select id="tFontBody"></select></div>
-    <div class="field"><label>Гарчгийн фонт</label><select id="tFontHead"></select></div>
-    <div class="field"><label>Лого бичвэр (хоосон бол XSTORE)</label><input type="text" id="tLogoText" maxlength="30" placeholder="XSTORE"></div>
-    <div class="field"><label>Лого зураг (сонголтоор, байвал бичвэрийн оронд гарна)</label>
-      <div class="image-preview" id="logoPreview">Лого сонгоогүй</div>
-      <input type="file" id="logoFile" accept="image/*" onchange="handleLogoImage(event)">
-      <button type="button" class="btn secondary" style="margin-top:6px;" onclick="clearLogoImage()">Лого зураг арилгах</button>
+
+    <!-- DELIVERY -->
+    <div class="settings-sec">
+      <div class="settings-sec-title">🚚 Хүргэлт</div>
+      <div class="field"><label>Хүргэлтийн төлбөр (₮) — 0 бол үнэгүй</label><input type="number" id="sDeliveryFee" placeholder="0"></div>
+      <div class="field">
+        <label>Үнэгүй хүргэлтийн нөхцөл</label>
+        <select id="sFreeDeliveryMode" onchange="toggleFreeDeliveryFields()">
+          <option value="none">Байхгүй</option>
+          <option value="amount">Тодорхой мөнгөн дүнгээс дээш үнэгүй</option>
+          <option value="count">Тодорхой ширхэгээс дээш үнэгүй</option>
+        </select>
+      </div>
+      <div class="field" id="freeDeliveryAmountField" style="display:none;">
+        <label>Энэ дүнгээс дээш үнэгүй (₮)</label>
+        <input type="number" id="sFreeDeliveryAmount" placeholder="Жишээ: 100000">
+      </div>
+      <div class="field" id="freeDeliveryCountField" style="display:none;">
+        <label>Энэ ширхэгээс дээш үнэгүй</label>
+        <input type="number" id="sFreeDeliveryCount" placeholder="Жишээ: 3">
+      </div>
+      <div class="field"><label>Хүргэлтийн хугацаа</label><input type="text" id="sDeliveryEstimate" placeholder="7-15 хоногийн дотор хүргэнэ"></div>
+      <div class="field"><label>Хүргэлтийн нөхцөл</label><textarea id="sDeliveryText" rows="3" placeholder="Хүргэлтийн нөхцөлийн дэлгэрэнгүй"></textarea></div>
     </div>
-    <button type="button" class="btn secondary" style="margin-bottom:10px;" onclick="resetThemeForm()">↺ Анхны загвар руу буцаах</button>
+
+    <!-- INFO & GUIDE -->
+    <div class="settings-sec">
+      <div class="settings-sec-title">📄 Мэдээлэл &amp; Заавар</div>
+      <div class="field"><label>Итгэлцлийн тэмдгийн доорх бичвэр</label><input type="text" id="sTrustText" placeholder="Найдвартай, баталгаатай үйлчилгээ"></div>
+      <div class="field"><label>Бидний тухай</label><textarea id="sAboutText" rows="3" placeholder="Дэлгүүрийн тухай товч танилцуулга"></textarea></div>
+      <div class="field"><label>Захиалга хийх заавар (зураг)</label>
+        <div class="image-preview" id="orderGuideImagePreview">Зураг сонгоно уу</div>
+        <input type="file" id="orderGuideImageFile" accept="image/*" onchange="handleOrderGuideImage(event)">
+      </div>
+      <div class="field"><label>Захиалга хийх заавар (бичвэр)</label><textarea id="sOrderGuideText" rows="4" placeholder="Захиалга хэрхэн хийх талаар алхам алхмаар бичнэ үү"></textarea></div>
+    </div>
+
+    <!-- CONTACT & SOCIAL -->
+    <div class="settings-sec">
+      <div class="settings-sec-title">📱 Холбоо барих &amp; Сошиал</div>
+      <div class="field"><label>Утасны дугаар</label><input type="text" id="sPhone" placeholder="99001122"></div>
+      <div class="field">
+        <label>Сошиал хаягууд (дэлгүүр бүрээр)</label>
+        <div id="socialRows"></div>
+        <button type="button" class="btn secondary" style="margin-top:4px;" onclick="addSocialRow()">+ Дэлгүүр нэмэх</button>
+      </div>
+    </div>
+
+    <!-- THEME -->
+    <div class="settings-sec">
+      <div class="settings-sec-title">🎨 Дэлгүүрийн загвар (интерьер)</div>
+      <div class="hero-quick-grid">
+        <div class="field"><label>Үндсэн өнгө</label><input type="color" id="tAccent" style="width:100%;height:42px;padding:2px;"></div>
+        <div class="field"><label>Дэвсгэр өнгө</label><input type="color" id="tBg" style="width:100%;height:42px;padding:2px;"></div>
+      </div>
+      <div class="hero-quick-grid">
+        <div class="field"><label>Үндсэн фонт</label><select id="tFontBody"></select></div>
+        <div class="field"><label>Гарчгийн фонт</label><select id="tFontHead"></select></div>
+      </div>
+      <div class="field"><label>Лого бичвэр (хоосон бол XSTORE)</label><input type="text" id="tLogoText" maxlength="30" placeholder="XSTORE"></div>
+      <div class="field"><label>Лого зураг (сонголтоор)</label>
+        <div class="image-preview" id="logoPreview">Лого сонгоогүй</div>
+        <input type="file" id="logoFile" accept="image/*" onchange="handleLogoImage(event)">
+        <button type="button" class="btn secondary" style="margin-top:6px;" onclick="clearLogoImage()">Лого зураг арилгах</button>
+      </div>
+      <button type="button" class="btn secondary" style="margin-bottom:8px;" onclick="resetThemeForm()">↺ Анхны загвар руу буцаах</button>
+    </div>
+
     <div class="form-actions">
       <button class="btn secondary" onclick="closeSettingsForm()">Цуцлах</button>
       <button class="btn" onclick="saveSettings()">Хадгалах</button>
@@ -1262,6 +1349,15 @@
     event.target.value = '';
   }
 
+
+  function updateHeroPreview(){
+    document.getElementById('hlpPill').textContent = document.getElementById('sHeroPill').value.trim() || 'XSTORE · Онлайн худалдаа';
+    document.getElementById('hlpTitle').textContent = document.getElementById('sHeroTitle').value.trim() || 'Чанар, хялбар сонголт — нэг дор.';
+    document.getElementById('hlpDesc').textContent = document.getElementById('sHeroDesc').value.trim() || 'Өдөр тутмын хэрэгцээний шилдэг барааг ил тод үнээр, хурдан бөгөөд амархан захиалаарай.';
+    document.getElementById('hlpBtn1').textContent = document.getElementById('sHeroBtn1').value.trim() || 'Хямдралтай бараа үзэх';
+    document.getElementById('hlpBtn2').textContent = document.getElementById('sHeroBtn2').value.trim() || 'Бүх бараа';
+  }
+
   async function openSettingsForm(){
     try{
       const res = await fetch('/api/get-settings');
@@ -1278,6 +1374,13 @@
       document.getElementById('sFreeDeliveryAmount').value = s.freeDeliveryAmount || '';
       document.getElementById('sFreeDeliveryCount').value = s.freeDeliveryCount || '';
       toggleFreeDeliveryFields();
+      document.getElementById('sAnnounceText').value = s.announceText || '';
+      document.getElementById('sHeroPill').value = s.heroPill || '';
+      document.getElementById('sHeroTitle').value = s.heroTitle || '';
+      document.getElementById('sHeroDesc').value = s.heroDesc || '';
+      document.getElementById('sHeroBtn1').value = s.heroBtn1 || '';
+      document.getElementById('sHeroBtn2').value = s.heroBtn2 || '';
+      updateHeroPreview();
       document.getElementById('sTrustText').value = s.trustText || '';
       document.getElementById('sAboutText').value = s.aboutText || '';
       document.getElementById('sDeliveryText').value = s.deliveryText || '';
@@ -1316,6 +1419,12 @@
       freeDeliveryMode: document.getElementById('sFreeDeliveryMode').value,
       freeDeliveryAmount: Number(document.getElementById('sFreeDeliveryAmount').value) || 0,
       freeDeliveryCount: Number(document.getElementById('sFreeDeliveryCount').value) || 0,
+      announceText: document.getElementById('sAnnounceText').value.trim(),
+      heroPill: document.getElementById('sHeroPill').value.trim(),
+      heroTitle: document.getElementById('sHeroTitle').value.trim(),
+      heroDesc: document.getElementById('sHeroDesc').value.trim(),
+      heroBtn1: document.getElementById('sHeroBtn1').value.trim(),
+      heroBtn2: document.getElementById('sHeroBtn2').value.trim(),
       trustText: document.getElementById('sTrustText').value.trim(),
       aboutText: document.getElementById('sAboutText').value.trim(),
       deliveryText: document.getElementById('sDeliveryText').value.trim(),
@@ -1344,3 +1453,4 @@
 </script>
 </body>
 </html>
+```
