@@ -1,4 +1,4 @@
-```javascript
+
 const DEFAULT_SETTINGS = {
   facebook: '', instagram: '', tiktok: '', phone: '',
   bankName: '', accountNumber: '', accountHolder: '', iban: '', deliveryFee: 0,
