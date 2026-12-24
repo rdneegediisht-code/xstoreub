@@ -204,13 +204,7 @@
         </div>
 
         <!-- Hero Featured Card (Populated dynamically from /api/get-products!) -->
-        <div class="md:col-span-5 anim-card" id="heroFeaturedSlot">
-          <div class="bg-neutral-100 rounded-3xl p-4 sm:p-5 border border-neutral-200 animate-pulse">
-            <div class="w-full aspect-square bg-neutral-200 rounded-2xl mb-4"></div>
-            <div class="h-4 bg-neutral-200 rounded w-1/3 mb-2"></div>
-            <div class="h-5 bg-neutral-200 rounded w-2/3"></div>
-          </div>
-        </div>
+        <div class="md:col-span-5 anim-card hidden" id="heroFeaturedSlot"></div>
       </div>
     </section>
 
@@ -263,7 +257,6 @@
       <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-6">
         <div>
           <h2 class="text-2xl font-extrabold tracking-tight text-neutral-900">Бүх бараа</h2>
-          <p class="text-xs sm:text-sm text-neutral-500 mt-1">Ангилал, брэнд эсвэл хайлтаар бараагаа хялбар олоорой.</p>
         </div>
         <div id="productCount" class="text-xs font-semibold text-neutral-600 bg-neutral-200/70 px-3 py-1.5 rounded-full self-start sm:self-auto">
           0 бараа
@@ -541,9 +534,19 @@
 
         <p id="coError" class="hidden text-xs font-semibold text-rose-600"></p>
 
-        <button id="coSubmitBtn" type="submit" class="tap-scale w-full bg-emerald-600 text-white py-3 rounded-xl text-sm font-bold hover:bg-emerald-700">
-          Захиалга баталгаажуулах
-        </button>
+        <div>
+          <label class="block text-xs font-semibold text-neutral-700 mb-1">Нэмэлт тэмдэглэл (заавал биш)</label>
+          <input id="custNote" type="text" placeholder="Жишээ: Оройн цагаар хүргэнэ үү" class="w-full px-3.5 py-2.5 text-sm border border-neutral-300 rounded-xl focus:outline-none focus:border-neutral-900" />
+        </div>
+
+        <div class="space-y-2 pt-1">
+          <button id="coWireBtn" type="button" class="tap-scale w-full bg-emerald-600 text-white py-3 rounded-xl text-sm font-bold hover:bg-emerald-700 flex items-center justify-center gap-2">
+            <span>💳 QPay / банкны аппаар төлөх</span>
+          </button>
+          <button id="coSubmitBtn" type="button" class="tap-scale w-full bg-white text-neutral-900 border-2 border-neutral-200 py-2.5 rounded-xl text-sm font-bold hover:border-neutral-900">
+            Дансаар шилжүүлэх
+          </button>
+        </div>
       </form>
     </div>
   </div>
@@ -725,14 +728,11 @@
     function renderHeroFeaturedCard() {
       const slot = document.getElementById('heroFeaturedSlot');
       if (!products.length) {
-        slot.innerHTML = `
-          <div class="bg-neutral-100 rounded-3xl p-6 border border-neutral-200 text-center">
-            <div class="w-full aspect-square bg-white rounded-2xl mb-4 flex items-center justify-center text-6xl">🛍️</div>
-            <p class="text-sm font-bold text-neutral-900">XSTORE каталог</p>
-            <p class="text-xs text-neutral-500 mt-1">Шинэ бараанууд удахгүй нэмэгдэнэ</p>
-          </div>`;
+        slot.innerHTML = '';
+        slot.classList.add('hidden');
         return;
       }
+      slot.classList.remove('hidden');
       const p =
         products.find((x) => x.compareAtPrice && Number(x.compareAtPrice) > Number(x.price) && !isSoldOut(x)) ||
         products.find((x) => x.featured && !isSoldOut(x)) ||
@@ -1300,42 +1300,99 @@
     document.getElementById('closeCheckoutModal').addEventListener('click', () => {
       const m = document.getElementById('checkoutModal'); m.classList.add('hidden'); m.classList.remove('flex');
     });
-    document.getElementById('checkoutForm').addEventListener('submit', async (e) => {
-      e.preventDefault();
+    async function submitOrder(mode) {
+      mode = mode === 'wire' ? 'wire' : 'bank';
       const errEl = document.getElementById('coError');
-      const btn = document.getElementById('coSubmitBtn');
+      const wireBtn = document.getElementById('coWireBtn');
+      const bankBtn = document.getElementById('coSubmitBtn');
+      const activeBtn = mode === 'wire' ? wireBtn : bankBtn;
+      const origLabel = activeBtn.textContent;
       errEl.classList.add('hidden');
+
       const name = document.getElementById('custName').value.trim();
       const phone = document.getElementById('custPhone').value.trim();
       const address = document.getElementById('custAddress').value.trim();
-      if (!name || !phone || !address) { errEl.textContent = 'Бүх талбарыг бөглөнө үү.'; errEl.classList.remove('hidden'); return; }
+      const note = (document.getElementById('custNote') && document.getElementById('custNote').value.trim()) || '';
+      if (!name || !phone || !address) {
+        errEl.textContent = 'Нэр, утасны дугаар болон хүргэлтийн хаягаа бөглөнө үү.';
+        errEl.classList.remove('hidden');
+        return;
+      }
+
       const t = calcTotals();
-      btn.disabled = true; btn.textContent = 'Илгээж байна...';
+      wireBtn.disabled = true; bankBtn.disabled = true;
+      activeBtn.textContent = mode === 'wire' ? 'Төлбөрийн хуудас руу шилжиж байна...' : 'Илгээж байна...';
+      const resetBtns = () => { wireBtn.disabled = false; bankBtn.disabled = false; activeBtn.textContent = origLabel; };
+
       try {
         const res = await fetch('/api/create-order', {
           method: 'POST', headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({
             orderId: pendingOrderId,
+            paymentMethod: mode,
             items: cart.map((i) => ({ id: i.id, name: i.name, price: i.price, qty: i.qty, color: i.color || '', size: i.size || '' })),
             subtotal: t.subtotal, deliveryFee: t.deliveryFee, total: t.total,
-            customer: { name, phone, address },
-            paymentMethod: 'bank',
+            customer: { name, phone, address, note },
           }),
         });
         const data = await res.json();
-        if (!res.ok) { errEl.textContent = data.error || 'Захиалга илгээхэд алдаа гарлаа.'; errEl.classList.remove('hidden'); return; }
+        if (!res.ok || !data.orderId) {
+          errEl.textContent = data.error || 'Захиалга үүсгэхэд алдаа гарлаа. Дахин оролдоно уу.';
+          errEl.classList.remove('hidden');
+          resetBtns();
+          return;
+        }
+
+        if (mode === 'wire') {
+          const pr = await fetch('/api/create-payment', {
+            method: 'POST', headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ orderId: data.orderId }),
+            signal: AbortSignal.timeout(20000),
+          });
+          const pd = await pr.json().catch(() => ({}));
+          if (!pr.ok || !pd.url) {
+            errEl.textContent = `Захиалга #${data.orderId} бүртгэгдсэн боловч онлайн төлбөр эхлүүлж чадсангүй. Дахин оролдох эсвэл дансаар шилжүүлнэ үү.` + (pd.details ? ` [${pd.details}]` : '');
+            errEl.classList.remove('hidden');
+            pendingOrderId = data.orderId;
+            resetBtns();
+            return;
+          }
+          cart = []; saveCart(); renderCart();
+          window.location.href = pd.url;
+          return;
+        }
+
         cart = []; saveCart(); renderCart();
         document.getElementById('checkoutModal').classList.add('hidden');
         document.getElementById('checkoutModal').classList.remove('flex');
         document.getElementById('confirmOrderId').textContent = data.orderId || pendingOrderId;
         document.getElementById('confirmModal').classList.remove('hidden');
         document.getElementById('confirmModal').classList.add('flex');
+        resetBtns();
       } catch (err) {
-        errEl.textContent = 'Холболтын алдаа гарлаа.'; errEl.classList.remove('hidden');
-      } finally {
-        btn.disabled = false; btn.textContent = 'Захиалга баталгаажуулах';
+        errEl.textContent = 'Сүлжээний алдаа гарлаа. Дахин оролдоно уу.';
+        errEl.classList.remove('hidden');
+        resetBtns();
       }
-    });
+    }
+
+    document.getElementById('checkoutForm').addEventListener('submit', (e) => { e.preventDefault(); submitOrder('wire'); });
+    document.getElementById('coWireBtn').addEventListener('click', () => submitOrder('wire'));
+    document.getElementById('coSubmitBtn').addEventListener('click', () => submitOrder('bank'));
+
+    // Return from Wire / QPay payment redirect (?paid=ID or ?cancelled=ID)
+    (function handleWireReturn() {
+      const q = new URLSearchParams(location.search);
+      const id = q.get('paid') || q.get('cancelled');
+      if (!id) return;
+      history.replaceState(null, '', location.pathname);
+      setTimeout(() => {
+        openTrackModal();
+        document.getElementById('trackInput').value = id;
+        document.getElementById('trackSubmitBtn').click();
+      }, 250);
+    })();
+
     document.getElementById('closeConfirmModal').addEventListener('click', () => {
       document.getElementById('confirmModal').classList.add('hidden');
       document.getElementById('confirmModal').classList.remove('flex');
